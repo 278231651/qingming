@@ -261,6 +261,9 @@ func refresh() -> void:
 	sub_label.text = str(rm["sub"])
 	qi_label.text = Fmt.num(game.qi)
 	rate_label.text = "每秒 +%s 灵气" % Fmt.num(game.rate())
+	if game.life_boost > 0.0:
+		rate_label.text += "  ·  开窍 ×2 剩 %.0fs" % game.life_boost
+		rate_label.add_theme_color_override("font_color", Kit.JADE)
 	if game.burst_time > 0.0:
 		rate_label.text += "  ·  喷发 ×5 剩 %.0fs" % game.burst_time
 		rate_label.add_theme_color_override("font_color", Kit.GOLD_HI)

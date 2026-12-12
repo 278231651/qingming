@@ -174,6 +174,14 @@ const CHAPTERS := [
 		"monsters": ["jiaolong", "shanxiao"], "boss": "剑主 · 无面", "boss_art": "boss_sword", "reward": 5},
 	{"name": "云海天阙", "sub": "白玉仙阶", "from": 76, "to": 100, "bg": "res://assets/bg_palace.png",
 		"monsters": ["jiaolong", "yinkui"], "boss": "天将 · 金甲", "boss_art": "boss_heaven", "reward": 6},
+	{"name": "星海", "sub": "星河倒悬", "from": 101, "to": 125, "bg": "res://assets/bg_palace.png",
+		"monsters": ["jiaolong", "shanxiao"], "boss": "星主 · 沉璧", "boss_art": "boss_heaven", "reward": 7},
+	{"name": "血海", "sub": "血浪滔天", "from": 126, "to": 150, "bg": "res://assets/bg_swordtomb.png",
+		"monsters": ["xuanshe", "jiaolong"], "boss": "血祖 · 无相", "boss_art": "boss_sword", "reward": 8},
+	{"name": "归墟", "sub": "万灵归寂", "from": 151, "to": 175, "bg": "res://assets/bg_secret.png",
+		"monsters": ["yinkui", "xuanshe"], "boss": "墟主 · 蚀骨", "boss_art": "boss_cave", "reward": 9},
+	{"name": "太虚", "sub": "道尽虚空", "from": 176, "to": 200, "bg": "res://assets/bg_valley.png",
+		"monsters": ["jiaolong", "yinkui"], "boss": "虚主 · 无我", "boss_art": "boss_valley", "reward": 10},
 ]
 
 const ELEMENTS := [
@@ -335,6 +343,9 @@ var boss_mercy := 0
 var cleared: Array = []
 var artifacts: Array = []
 var legacy_atk := 0.0
+var life_boost := 0.0
+const LIFE_BOOST_TIME := 600.0
+const LIFE_BOOST_MULT := 2.0
 var tt_mode := false
 var tt_progress: Dictionary = {}
 var tt_stage := 0
@@ -703,6 +714,8 @@ func rate() -> float:
 	if ascended:
 		mult *= 3.0 * (1.0 + 0.5 * float(manor["court"]))
 	mult *= meta_bonus()
+	if life_boost > 0.0:
+		mult *= LIFE_BOOST_MULT
 	if burst_time > 0.0:
 		mult *= BURST_MULT
 	return tech_base() * mult
@@ -1468,7 +1481,7 @@ func can_rebirth() -> bool:
 
 
 func rebirth_gain() -> float:
-	return float(2 + realm + int(floor_num) / 5)
+	return float(6 + 2 * realm + int(floor_num) / 4)
 
 
 func do_rebirth() -> bool:
@@ -1478,6 +1491,7 @@ func do_rebirth() -> bool:
 	legacy_atk = attack() * 0.3
 	insight += gain
 	rebirths += 1
+	life_boost = LIFE_BOOST_TIME
 	qi = 0.0
 	total_qi = 0.0
 	stones = 0.0
@@ -1605,6 +1619,8 @@ func _process(delta: float) -> void:
 		if _event_cd <= 0.0:
 			_roll_event()
 
+	if life_boost > 0.0:
+		life_boost = maxf(0.0, life_boost - delta)
 	if burst_time > 0.0:
 		burst_time = maxf(0.0, burst_time - delta)
 	elif not burst_ready:
@@ -1697,7 +1713,7 @@ func save_game() -> void:
 		"levels": levels, "talents": talents, "disciples": disciples,
 		"skill_levels": skill_levels, "auto_skill": auto_skill, "mercy": boss_mercy,
 		"cleared": cleared, "achieved": achieved, "artifacts": artifacts, "legacy_atk": legacy_atk,
-		"tt_progress": tt_progress,
+		"tt_progress": tt_progress, "life_boost": life_boost,
 		"equipment": equipment, "inventory": inventory, "uid": _item_uid,
 		"time": _last_time,
 	}
@@ -1764,6 +1780,7 @@ func _load_game() -> void:
 	auto_skill = bool(parsed.get("auto_skill", true))
 	boss_mercy = int(parsed.get("mercy", 0))
 	legacy_atk = float(parsed.get("legacy_atk", 0.0))
+	life_boost = float(parsed.get("life_boost", 0.0))
 	var tp = parsed.get("tt_progress", {})
 	if typeof(tp) == TYPE_DICTIONARY:
 		tt_progress.clear()
