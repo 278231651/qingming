@@ -139,6 +139,8 @@ func _toast(text: String) -> void:
 
 
 func refresh() -> void:
+	if not is_visible_in_tree():
+		return
 	insight_label.text = "仙缘 %d" % int(game.insight)
 	if game.ascended:
 		rebirth_label.text = "真 仙"

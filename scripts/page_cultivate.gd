@@ -252,6 +252,8 @@ func _style_break(ready: bool) -> void:
 
 
 func refresh() -> void:
+	if not is_visible_in_tree():
+		return
 	var rm: Dictionary = game.realms()[game.realm]
 	var shown_lv := mini(game.sub + 1, game.SUB_MAX)
 	var lv_suffix := " · 圆满" if game.stage_full() else ""

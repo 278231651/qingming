@@ -321,6 +321,7 @@ var max_floor: int = 1
 
 var skill_levels: Dictionary = {"sword": 1, "myriad": 1, "aura": 1}
 var skill_cd: Dictionary = {"sword": 0.0, "myriad": 0.0, "aura": 0.0}
+var _auto_cast_cd := 0.0
 var aura_timer: float = 0.0
 var auto_skill := true
 var _hit_accum := 0.0
@@ -1583,6 +1584,15 @@ func _process(delta: float) -> void:
 				enemy_hp = minf(enemy_max, enemy_hp + enemy_max * 0.18)
 				boss_wind = BOSS_WIND_TIME
 				boss_event.emit("charge")
+
+	# 自动施放（逻辑层驱动，界面隐藏时也生效）
+	if auto_skill and _auto_cast_cd <= 0.0:
+		for sk in SKILLS:
+			if skill_ready(str(sk["id"])):
+				cast_skill(str(sk["id"]))
+				_auto_cast_cd = 0.3
+				break
+	_auto_cast_cd = maxf(0.0, _auto_cast_cd - delta)
 
 	# 技能冷却与状态
 	for k in skill_cd.keys():

@@ -34,6 +34,7 @@ var rec_stone: Label
 var rec_kill: Label
 var rec_floor: Label
 var _skill_ui := {}
+var _skill_cache := {}
 var _slash: AnimatedSprite2D
 var _sparks: Array = []
 var _player: AnimatedSprite2D
@@ -504,11 +505,6 @@ func _process(delta: float) -> void:
 		_was_tt = true
 	elif not game.tt_mode:
 		_was_tt = false
-	if game.auto_skill and not _casting:
-		for sk in game.SKILLS:
-			if game.skill_ready(str(sk["id"])):
-				_do_cast(str(sk["id"]))
-				break
 	_idle += delta
 	if _player:
 		_player.position.y = GROUND_Y - 60.0 * PLAYER_S + sin(_idle * 2.2) * 2.0
@@ -834,23 +830,40 @@ func _refresh_skills() -> void:
 		var id := str(sk["id"])
 		var ui: Dictionary = _skill_ui[id]
 		var cd := float(game.skill_cd[id])
-		var btn: Button = ui["btn"]
 		var lv: int = int(game.skill_levels[id])
-		var pct: int = game.skill_percent(id)
-		ui["sub"].text = "  第 %d 重 · %d%%" % [lv, pct]
-		if cd > 0.0:
-			ui["cd"].text = "冷却 %.1fs" % cd
-			Kit.style_button(btn, Kit.DIM, false)
-		else:
-			ui["cd"].text = ""
-			Kit.style_button(btn, Kit.GOLD, true)
+		var btn: Button = ui["btn"]
+		var cache: Dictionary = _skill_cache.get(id, {})
+
+		var sub_text := "  第 %d 重 · %d%%" % [lv, game.skill_percent(id)]
+		if str(ui["sub"].text) != sub_text:
+			ui["sub"].text = sub_text
+
+		var cd_on := cd > 0.0
+		var cd_text := ("冷却 %.1fs" % cd) if cd_on else ""
+		if str(ui["cd"].text) != cd_text:
+			ui["cd"].text = cd_text
+
+		if bool(cache.get("cd_on", not cd_on)) != cd_on:
+			Kit.style_button(btn, Kit.DIM if cd_on else Kit.GOLD, not cd_on)
+			cache["cd_on"] = cd_on
+
+		var up: Button = ui["up"]
+		var ul: Label = ui["up_lbl"]
 		var cost: float = game.skill_cost(id)
 		if lv >= game.MAX_SKILL_LV:
-			ui["up_lbl"].text = "已满"
-			Kit.style_button(ui["up"], Kit.DIM, false)
+			if str(ul.text) != "已满":
+				ul.text = "已满"
+				Kit.style_button(up, Kit.DIM, false)
+				cache["afford"] = false
 		else:
-			ui["up_lbl"].text = "升 %s" % Fmt.num(cost)
-			Kit.style_button(ui["up"], Kit.PURPLE, game.stones >= cost)
+			var afford: bool = game.stones >= cost
+			var label := "升 %s" % Fmt.num(cost)
+			if str(ul.text) != label:
+				ul.text = label
+			if bool(cache.get("afford", not afford)) != afford:
+				Kit.style_button(up, Kit.PURPLE, afford)
+				cache["afford"] = afford
+		_skill_cache[id] = cache
 
 
 func _toast(text: String) -> void:
@@ -860,6 +873,8 @@ func _toast(text: String) -> void:
 
 
 func refresh() -> void:
+	if not is_visible_in_tree():
+		return
 	stone_label.text = "灵石 %s" % Fmt.num(game.stones)
 	if game.tt_mode:
 		floor_label.text = "通天路 · 第 %d 段" % game.tt_stage

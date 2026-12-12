@@ -215,6 +215,8 @@ func _sig_now() -> String:
 
 
 func refresh() -> void:
+	if not is_visible_in_tree():
+		return
 	stone_label.text = "灵石 %s" % Fmt.num(game.stones)
 	bonus_label.text = "灵气 +%.1f%%    战力 +%.1f%%    灵石 +%.1f%%    离线 +%.1f%%" % [
 		game.equip_bonus("qi"), game.equip_bonus("atk"),

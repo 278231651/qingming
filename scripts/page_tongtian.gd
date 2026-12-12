@@ -299,6 +299,8 @@ func _process(delta: float) -> void:
 
 
 func refresh() -> void:
+	if not is_visible_in_tree():
+		return
 	var in_battle: bool = game.tt_mode
 	if in_battle != _in_battle:
 		_in_battle = in_battle

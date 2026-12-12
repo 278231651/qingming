@@ -107,6 +107,8 @@ func _toast(text: String) -> void:
 
 
 func refresh() -> void:
+	if not is_visible_in_tree():
+		return
 	stone_label.text = "灵石 %s" % Fmt.num(game.stones)
 	count_label.text = "门中弟子 %d 人" % game.disciples.size()
 	sum_label.text = "灵气 +%.1f%%    ·    战力 +%.1f%%" % [

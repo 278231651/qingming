@@ -126,6 +126,9 @@ func _switch(index: int) -> void:
 		game.set_scene_visible(index == 0)
 	for i in pages.size():
 		pages[i].visible = i == index
+		pages[i].set_process(i == index)
+		if i == index and pages[i].has_method("refresh"):
+			pages[i].refresh()
 	for i in tab_labels.size():
 		var l: Label = tab_labels[i]
 		var active := i == index
