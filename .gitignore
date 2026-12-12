@@ -12,3 +12,6 @@ Thumbs.db
 # 临时测试脚本
 t_*.gd
 bot*.gd
+
+# 网页导出产物
+build/
